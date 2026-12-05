@@ -11,6 +11,7 @@ import os, signal, subprocess, sys, time
 
 PROC = os.environ.get("PADMAP_AUTO_PROC", "/proc")
 PADMAP = os.path.join(os.path.dirname(os.path.realpath(__file__)), "padmap.py")
+# Process names to watch. Another game uses different names. See SWAP.md {{GAME_EXE}}.
 GAME = ("oblivion.exe", "oblivionlauncher.exe")
 POLL = 4.0
 IDLE_NO_PAD_POLL = 10.0
@@ -86,8 +87,8 @@ def main():
             if want and (child is None or child.poll() is not None) and not padmap_pids():
                 if not os.access("/dev/uinput", os.W_OK):
                     if not warned:
-                        notify("Oblivion controller mapper cannot start", "/dev/uinput is not writable. Run the one-time command Claude gave you (70-twu-uinput.rules).")
-                        note("uinput not writable; cannot start padmap")
+                        notify("Controller mapper cannot start", "/dev/uinput is not writable. See SWAP.md ({{UINPUT}}) for the permission step on this computer.")
+                        note("uinput not writable; cannot start padmap. See SWAP.md {{UINPUT}}.")
                         warned = True
                 else:
                     warned = False

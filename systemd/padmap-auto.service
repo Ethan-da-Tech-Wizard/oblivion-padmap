@@ -2,6 +2,8 @@
 Description=Start the Oblivion gamepad mapper while the game runs
 
 [Service]
+# SWAP.md: {{PYTHON}} is /usr/bin/python3. {{CLONE_DIR}} is %h/oblivion-padmap.
+# Change ExecStart if either of those is different on this computer.
 NoNewPrivileges=true
 ExecStart=/usr/bin/python3 -B %h/oblivion-padmap/padmap-auto.py
 Restart=on-failure

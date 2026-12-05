@@ -4,7 +4,9 @@ Gamepad to keyboard and mouse for **The Elder Scrolls IV: Oblivion** (2006, vani
 
 Python standard library only. No mods and no downloads. While the pad is still, the mapper waits on the device and uses about no CPU.
 
-Copyright 2026 Ethan Kilmer. Licensed under GPL-3.0-or-later. See `LICENSE`.
+Copyright 2026 Ethan-da-Tech-Wizard. Licensed under GPL-3.0-or-later. See `LICENSE`.
+
+Before you run this on another computer, read [SWAP.md](SWAP.md). It lists every value to change, with a placeholder name for each one.
 
 ## What it does
 
@@ -13,7 +15,7 @@ Copyright 2026 Ethan Kilmer. Licensed under GPL-3.0-or-later. See `LICENSE`.
 - D-pad is the arrow keys in both modes, so dialogue and inventory work without switching. Hold L1 and the d-pad sends quick keys 1–4.
 - `padmap-auto.py` starts the mapper only while `Oblivion.exe` is running, and stops it when the game closes. It also skips the scan unless a joystick is connected.
 
-The mapping logic passed `padmap.py --selftest` (17 checks) and `padmap-auto.py --selftest` (4 checks) on 2026-12-04. On 2026-11-01 it was used in the real game on Fedora and reported to work. Key names follow the common PC defaults (Activate = Space, Jump = E, Ready weapon = F, Run = Shift). Change them in the TOML file.
+Run `padmap.py --selftest` and `padmap-auto.py --selftest` on your machine before trusting the mapping. Key names follow common PC defaults (Activate = Space, Jump = E, Ready weapon = F, Run = Shift). If your game uses different keys, change them. The list is `{{KEYS}}` in [SWAP.md](SWAP.md).
 
 ## Install
 
