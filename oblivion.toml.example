@@ -1,0 +1,39 @@
+start_mode = "play"
+deadzone = 0.16
+move_on = 0.25
+move_off = 0.15
+run_on = 0.60
+run_off = 0.45
+run_key = "KEY_LEFTSHIFT"
+look_speed = 2800.0
+look_curve = 1.35
+cursor_speed = 1000.0
+
+# D-pad sends arrow keys in both PLAY and MENU mode so menus/dialogue/inventory work immediately without toggling modes.
+# Hold L1 + D-pad for quick keys 1-4.
+[dpad.play]
+UP    = "KEY_UP"
+RIGHT = "KEY_RIGHT"
+DOWN  = "KEY_DOWN"
+LEFT  = "KEY_LEFT"
+
+[dpad.play_mod]
+UP    = "KEY_1"
+RIGHT = "KEY_2"
+DOWN  = "KEY_3"
+LEFT  = "KEY_4"
+
+# Menu mode (press the PS button to switch PLAY <-> MENU when you want stick-cursor movement).
+# Sources: UESP Oblivion:Controls (arrows move highlight, Enter/Space uses/equips after an arrow selected something,
+# Shift+Left/Right swaps inventory <-> container, Tab = journal, Esc = pause menu).
+[buttons.menu]
+SOUTH  = "KEY_ENTER"   # X (cross): confirm / use / equip
+EAST   = "KEY_TAB"     # O (circle): close the menu / journal
+WEST   = "KEY_ESC"     # square: pause menu
+NORTH  = "KEY_T"       # triangle: wait
+START  = "KEY_ESC"
+SELECT = "KEY_TAB"
+
+[triggers.menu]
+L2 = "KEY_LEFTSHIFT"   # hold + d-pad left/right: swap your inventory and a container/merchant
+R2 = "BTN_LEFT"

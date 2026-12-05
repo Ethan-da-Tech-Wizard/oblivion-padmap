@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the Oblivion gamepad mapper while the game runs
+
+[Service]
+NoNewPrivileges=true
+ExecStart=/usr/bin/python3 -B %h/oblivion-padmap/padmap-auto.py
+Restart=on-failure
+Nice=10
+MemoryMax=100M
+
+[Install]
+WantedBy=default.target
