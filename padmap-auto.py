@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """padmap-auto: starts padmap when Oblivion is running and stops it when the game closes.
 
-Why not a Steam launch option: Steam is a Flatpak and cannot see ~/.local/bin or the host padmap. This tiny host-side
-supervisor looks for the game process every few seconds (reads /proc, about 1 ms) and starts/stops padmap.
+A Flatpak Steam cannot see a host program in ~/.local/bin, so this supervisor stays outside Steam.
+It looks for the game process every few seconds (reads /proc, about 1 ms) and starts/stops padmap.
   padmap-auto.py             run (the user service does this)
   padmap-auto.py --selftest  check the detection logic on a fake /proc
 Standard library only. It never touches Steam, the game or any root file.
