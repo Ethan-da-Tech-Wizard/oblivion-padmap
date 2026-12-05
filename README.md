@@ -1,5 +1,7 @@
 # oblivion-padmap
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/oblivion-padmap/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/oblivion-padmap/actions/workflows/ci.yml)
+
 Gamepad to keyboard and mouse for **The Elder Scrolls IV: Oblivion** (2006, vanilla). The original game has no real gamepad support, so this reads a DualShock-4-style pad and writes a virtual keyboard and mouse through `/dev/uinput`.
 
 Python standard library only. No mods and no downloads. While the pad is still, the mapper waits on the device and uses about no CPU.
@@ -16,6 +18,8 @@ Before you run this on another computer, read [SWAP.md](SWAP.md). It lists every
 - `padmap-auto.py` starts the mapper only while `Oblivion.exe` is running, and stops it when the game closes. It also skips the scan unless a joystick is connected.
 
 Run `padmap.py --selftest` and `padmap-auto.py --selftest` on your machine before trusting the mapping. Key names follow common PC defaults (Activate = Space, Jump = E, Ready weapon = F, Run = Shift). If your game uses different keys, change them. The list is `{{KEYS}}` in [SWAP.md](SWAP.md).
+
+![CLI verification and selftest output](assets/real-cli-proof.png)
 
 ## Install
 

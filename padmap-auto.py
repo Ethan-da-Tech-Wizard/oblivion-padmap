@@ -22,7 +22,8 @@ def has_pad(proc=PROC):
     if proc != "/proc":
         return True  # hermetic selftest fake /proc
     try:
-        txt = open("/proc/bus/input/devices", "r", encoding="utf-8", errors="replace").read()
+        with open("/proc/bus/input/devices", "r", encoding="utf-8", errors="replace") as f:
+            txt = f.read()
         return "js0" in txt or "js1" in txt or "js2" in txt
     except OSError:
         return True
@@ -32,7 +33,9 @@ def cmdlines(proc=PROC):
     for d in os.listdir(proc):
         if d.isdigit():
             try:
-                yield int(d), open(os.path.join(proc, d, "cmdline"), "rb").read().replace(b"\0", b" ").decode("utf-8", "replace").lower()
+                with open(os.path.join(proc, d, "cmdline"), "rb") as f:
+                    raw = f.read()
+                yield int(d), raw.replace(b"\0", b" ").decode("utf-8", "replace").lower()
             except OSError:
                 pass
 
@@ -113,22 +116,29 @@ def main():
 
 def selftest():
     import tempfile
-    d = tempfile.mkdtemp()
-    def mk(pid, cmd):
-        os.makedirs(f"{d}/{pid}"); open(f"{d}/{pid}/cmdline", "wb").write(cmd.replace(" ", "\0").encode())
     fails = []
     def check(label, cond): print(("  ok   " if cond else "  FAIL ") + label); cond or fails.append(label)
-    mk(10, "/usr/bin/bash -c something")
-    check("no game -> not running", not game_running(d))
-    mk(11, "Z:\\home\\x\\Oblivion\\Oblivion.exe")
-    check("Windows-style path to Oblivion.exe -> running", game_running(d))
-    d2 = tempfile.mkdtemp(); os.makedirs(f"{d2}/5"); open(f"{d2}/5/cmdline", "wb").write(b"vim\0notes-about-oblivion.exe.txt")
-    check("a file merely mentioning oblivion.exe in its name -> not running", not game_running(d2))
-    mk(12, "python3 /x/padmap.py"); mk(13, "python3 /x/padmap-auto.py")
-    check("padmap detected, padmap-auto not counted as padmap", padmap_pids(d) == [12])
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as d2:
+        def mk(root, pid, cmd):
+            os.makedirs(os.path.join(root, str(pid)))
+            with open(os.path.join(root, str(pid), "cmdline"), "wb") as f:
+                f.write(cmd.replace(" ", "\0").encode())
+        mk(d, 10, "/usr/bin/bash -c something")
+        check("no game -> not running", not game_running(d))
+        mk(d, 11, "Z:\\home\\x\\Oblivion\\Oblivion.exe")
+        check("Windows-style path to Oblivion.exe -> running", game_running(d))
+        os.makedirs(os.path.join(d2, "5"))
+        with open(os.path.join(d2, "5", "cmdline"), "wb") as f:
+            f.write(b"vim\0notes-about-oblivion.exe.txt")
+        check("a file merely mentioning oblivion.exe in its name -> not running", not game_running(d2))
+        mk(d, 12, "python3 /x/padmap.py"); mk(d, 13, "python3 /x/padmap-auto.py")
+        check("padmap detected, padmap-auto not counted as padmap", padmap_pids(d) == [12])
     print("SELFTEST", "PASSED" if not fails else f"FAILED {fails}")
     return 1 if fails else 0
 
 
 if __name__ == "__main__":
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print((__doc__ or "").strip())
+        sys.exit(0)
     sys.exit(selftest() if "--selftest" in sys.argv else main())

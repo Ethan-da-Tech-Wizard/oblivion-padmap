@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Syntax, Config & Selftests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Byte-compile Python scripts
+        run: python3 -m py_compile padmap.py padmap-auto.py padprobe.py
+
+      - name: Validate example TOML config
+        run: |
+          python3 -c 'import tomllib; tomllib.load(open("oblivion.toml.example", "rb")); print("TOML OK")'
+
+      - name: Check CLI help flags
+        run: |
+          python3 padmap.py --help
+          python3 padmap-auto.py --help
+          python3 padprobe.py --help
+
+      - name: Run padmap selftest
+        run: python3 padmap.py --selftest
+
+      - name: Run padmap-auto selftest
+        run: python3 padmap-auto.py --selftest

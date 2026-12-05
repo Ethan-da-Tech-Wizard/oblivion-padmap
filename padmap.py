@@ -213,15 +213,19 @@ class UinputSink:                                        # real virtual keyboard
 
     def __init__(self, name="padmap virtual keyboard+mouse"):
         self.fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
-        for ev in (EV_KEY, EV_REL, EV_SYN):
-            fcntl.ioctl(self.fd, self.UI_SET_EVBIT, ev)
-        for code in OUT.values():
-            fcntl.ioctl(self.fd, self.UI_SET_KEYBIT, code)
-        for rel in (REL_X, REL_Y, REL_WHEEL):
-            fcntl.ioctl(self.fd, self.UI_SET_RELBIT, rel)
-        setup = struct.pack("HHHH80sI", 0x03, 0x1209, 0x0001, 1, name.encode(), 0)   # BUS_USB, test vendor id
-        fcntl.ioctl(self.fd, self.UI_DEV_SETUP, setup)
-        fcntl.ioctl(self.fd, self.UI_DEV_CREATE)
+        try:
+            for ev in (EV_KEY, EV_REL, EV_SYN):
+                fcntl.ioctl(self.fd, self.UI_SET_EVBIT, ev)
+            for code in OUT.values():
+                fcntl.ioctl(self.fd, self.UI_SET_KEYBIT, code)
+            for rel in (REL_X, REL_Y, REL_WHEEL):
+                fcntl.ioctl(self.fd, self.UI_SET_RELBIT, rel)
+            setup = struct.pack("HHHH80sI", 0x03, 0x1209, 0x0001, 1, name.encode(), 0)   # BUS_USB, test vendor id
+            fcntl.ioctl(self.fd, self.UI_DEV_SETUP, setup)
+            fcntl.ioctl(self.fd, self.UI_DEV_CREATE)
+        except OSError:
+            os.close(self.fd)
+            raise
         time.sleep(0.2)                                  # let userspace notice the new device
 
     def _w(self, t, c, v): os.write(self.fd, struct.pack("llHHi", 0, 0, t, c, v))
@@ -235,7 +239,8 @@ class UinputSink:                                        # real virtual keyboard
 # ---- device discovery + main loop ---------------------------------------------------------
 def find_pad():
     try:
-        txt = open("/proc/bus/input/devices").read()
+        with open("/proc/bus/input/devices", "r", encoding="utf-8", errors="replace") as f:
+            txt = f.read()
     except OSError:
         return None
     for blk in txt.split("\n\n"):
@@ -267,10 +272,13 @@ def run(sink, cfg, cfg_path=None):
             if not path:
                 time.sleep(2)                            # pad asleep/disconnected: cheap wait
                 continue
+            fd = None
             try:
                 fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
                 fcntl.ioctl(fd, EVIOCGRAB, 1)            # keep the desktop from also reacting to the pad
             except OSError as e:
+                if fd is not None:
+                    os.close(fd)
                 print(f"cannot open {path}: {e}", file=sys.stderr); time.sleep(2); continue
             print(f"pad connected: {path}", flush=True)
             last, was_active, last_mt_check = time.monotonic(), False, time.monotonic()
@@ -384,9 +392,18 @@ def load_cfg(path):
 
 def main():
     a = sys.argv[1:]
+    if "-h" in a or "--help" in a:
+        print((__doc__ or "").strip())
+        sys.exit(0)
     if "--selftest" in a:
         sys.exit(selftest())
-    cfg, cfg_path = load_cfg(a[a.index("--config") + 1] if "--config" in a else None)
+    cfg_arg = None
+    if "--config" in a:
+        idx = a.index("--config")
+        if idx + 1 >= len(a):
+            sys.exit("error: --config requires a file path")
+        cfg_arg = a[idx + 1]
+    cfg, cfg_path = load_cfg(cfg_arg)
     if "--dry-run" in a:
         print("dry-run: printing what would be sent (Ctrl-C to stop). PS button toggles play/menu mode.")
         run(PrintSink(), cfg, cfg_path)
